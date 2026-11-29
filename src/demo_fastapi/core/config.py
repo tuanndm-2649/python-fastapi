@@ -3,6 +3,11 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from demo_fastapi.constants.email import (
+    DEFAULT_SMTP_FROM,
+    DEFAULT_SMTP_HOST,
+    DEFAULT_SMTP_PORT,
+)
 from demo_fastapi.constants.message import (
     DATABASE_URL_NOT_FOUND,
     SECRET_KEY_NOT_FOUND,
@@ -14,9 +19,9 @@ load_dotenv(PROJECT_ROOT / ".env")
 SECRET_KEY = os.getenv("SECRET_KEY")
 DATABASE_URL = os.getenv("DATABASE_URL")
 
-SMTP_HOST = os.getenv("SMTP_HOST", "localhost")
-SMTP_PORT = int(os.getenv("SMTP_PORT", "1025"))
-SMTP_FROM = os.getenv("SMTP_FROM", "no-reply@taskhub.local")
+SMTP_HOST = os.getenv("SMTP_HOST", DEFAULT_SMTP_HOST)
+SMTP_PORT = int(os.getenv("SMTP_PORT", DEFAULT_SMTP_PORT))
+SMTP_FROM = os.getenv("SMTP_FROM", DEFAULT_SMTP_FROM)
 REDIS_URL = os.getenv("REDIS_URL")
 
 if not DATABASE_URL:

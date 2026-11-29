@@ -29,6 +29,27 @@ Không commit file `.env` chứa thông tin thật.
 uv run alembic upgrade head
 ```
 
+## Chạy Redis và Mailpit
+
+Redis dùng để cache danh sách tag, Mailpit dùng để nhận email thông báo comment khi chạy local.
+
+```bash
+docker run -d --name taskhub-redis -p 6379:6379 redis:7
+docker run -d --name taskhub-mailpit -p 1025:1025 -p 8025:8025 axllent/mailpit
+```
+
+Cấu hình trong `.env`:
+
+```dotenv
+REDIS_URL=redis://localhost:6379/0
+SMTP_HOST=localhost
+SMTP_PORT=1025
+SMTP_FROM=no-reply@taskhub.local
+```
+
+- Xem email đã gửi: http://localhost:8025
+- Không đặt `REDIS_URL` thì API vẫn chạy bình thường, chỉ là không dùng cache.
+
 ## Chạy ứng dụng
 
 ```bash

@@ -121,18 +121,21 @@ def comment_on_task(
     task: Annotated[Task, Depends(get_task_detail)],
     payload: CommentCreate,
 ) -> Comment:
-    to_email = task.project.owner.email
+    owner = task.project.owner
+    to_email = owner.email
     task_title = task.title
     author_name = user.name
 
     comment = create_comment(db, payload, task, user)
-    background_tasks.add_task(
-        email_service.send_comment_notification,
-        to_email=to_email,
-        task_title=task_title,
-        author_name=author_name,
-        content=comment.content,
-    )
+
+    if user.id != owner.id:
+        background_tasks.add_task(
+            email_service.send_comment_notification,
+            to_email=to_email,
+            task_title=task_title,
+            author_name=author_name,
+            content=comment.content,
+        )
 
     return comment
 
