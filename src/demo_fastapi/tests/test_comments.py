@@ -1,3 +1,4 @@
+from unittest.mock import Mock
 from uuid import UUID
 
 from fastapi.testclient import TestClient
@@ -45,6 +46,39 @@ def test_create_comment_returns_201(client: TestClient, db_session: Session) -> 
     assert data["content"] == "Hello"
     assert data["task_id"] == str(TASK_ID)
     assert data["author"]["username"] == USER_NAME
+
+
+def test_create_comment_sends_email_to_project_owner(
+    client: TestClient, db_session: Session, mock_comment_notification: Mock
+) -> None:
+    seed_tasks(db_session)
+    headers = get_auth_headers(client)
+
+    client.post(
+        f"/api/tasks/{TASK_ID}/comments", json={"content": "Hello"}, headers=headers
+    )
+
+    mock_comment_notification.assert_called_once_with(
+        to_email="owner@example.com",
+        task_title="Task 1",
+        author_name="User test",
+        content="Hello",
+    )
+
+
+def test_owner_comment_own_task_does_not_send_email(
+    client: TestClient, db_session: Session, mock_comment_notification: Mock
+) -> None:
+    project = seed_tasks(db_session)
+
+    response = client.post(
+        f"/api/tasks/{TASK_ID}/comments",
+        json={"content": "Hello"},
+        headers=sign_token_for_owner(project),
+    )
+
+    assert response.status_code == 201
+    mock_comment_notification.assert_not_called()
 
 
 def test_create_comment_with_empty_content_returns_422(
