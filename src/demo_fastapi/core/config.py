@@ -25,7 +25,10 @@ SMTP_PORT = int(os.getenv("SMTP_PORT", DEFAULT_SMTP_PORT))
 SMTP_FROM = os.getenv("SMTP_FROM", DEFAULT_SMTP_FROM)
 REDIS_URL = os.getenv("REDIS_URL")
 
-CORS_ORIGINS = os.getenv("CORS_ORIGINS", DEFAULT_CORS_ORIGINS).split(",")
+CORS_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("CORS_ORIGINS", DEFAULT_CORS_ORIGINS).split(",")
+]
 LOG_LEVEL = os.getenv("LOG_LEVEL", DEFAULT_LOG_LEVEL)
 
 if not DATABASE_URL:

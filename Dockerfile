@@ -1,6 +1,6 @@
 FROM python:3.15-slim
 
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+COPY --from=ghcr.io/astral-sh/uv:0.13.7 /uv /usr/local/bin/uv
 
 WORKDIR /app
 
@@ -16,6 +16,9 @@ COPY alembic ./alembic
 COPY src ./src
 RUN uv sync --frozen --no-dev
 
+RUN useradd --create-home app
+USER app
+
 EXPOSE 8000
 
-CMD ["sh", "-c", "alembic upgrade head && uvicorn demo_fastapi.main:app --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn demo_fastapi.main:app --host 0.0.0.0 --port 8000"]
