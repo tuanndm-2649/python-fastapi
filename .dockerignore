@@ -1,0 +1,9 @@
+.git
+.venv
+.env
+.env.test
+.pytest_cache
+.ruff_cache
+**/__pycache__
+app.db
+nvim.log
