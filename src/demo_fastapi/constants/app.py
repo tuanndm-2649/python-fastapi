@@ -1,0 +1,5 @@
+DEFAULT_CORS_ORIGINS = "http://localhost:3000"
+DEFAULT_LOG_LEVEL = "INFO"
+LOG_FORMAT = "%(asctime)s %(levelname)s %(name)s: %(message)s"
+REQUEST_LOG = "%s %s %s %.0fms"
+UNHANDLED_ERROR_LOG = "Unhandled error: %s %s"

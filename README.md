@@ -31,7 +31,8 @@ uv run alembic upgrade head
 
 ## Chạy Redis và Mailpit
 
-Redis dùng để cache danh sách tag, Mailpit dùng để nhận email thông báo comment khi chạy local.
+Redis dùng để cache danh sách tag.
+Mailpit dùng để nhận email thông báo comment khi chạy local.
 
 ```bash
 docker run -d --name taskhub-redis -p 6379:6379 redis:7
@@ -47,7 +48,7 @@ SMTP_PORT=1025
 SMTP_FROM=no-reply@taskhub.local
 ```
 
-- Xem email đã gửi: http://localhost:8025
+- Xem email đã gửi: <http://localhost:8025>
 - Không đặt `REDIS_URL` thì API vẫn chạy bình thường, chỉ là không dùng cache.
 
 ## Chạy ứng dụng
@@ -56,8 +57,28 @@ SMTP_FROM=no-reply@taskhub.local
 uv run uvicorn demo_fastapi.main:app --reload
 ```
 
-- Health check: http://127.0.0.1:8000/health
-- Swagger UI: http://127.0.0.1:8000/docs
+- Health check: <http://127.0.0.1:8000/health>
+- Swagger UI: <http://127.0.0.1:8000/docs>
+
+## Chạy bằng Docker
+
+Đặt `SECRET_KEY` trong `.env`, rồi chạy:
+
+```bash
+docker compose up -d --build
+```
+
+- Gồm 4 service: `app`, `db` (PostgreSQL), `redis`, `mailpit`.
+- Migration tự chạy khi `app` khởi động.
+- API: <http://localhost:8000/docs>, xem email: <http://localhost:8025>.
+- Xem log: `docker compose logs -f app`.
+- Dừng: `docker compose down` (thêm `-v` để xoá luôn dữ liệu DB).
+
+## Cấu hình khác
+
+- `CORS_ORIGINS`: danh sách origin của frontend, ngăn cách bằng dấu phẩy.
+  Mặc định `http://localhost:3000`.
+- `LOG_LEVEL`: mức log (`DEBUG`, `INFO`, `WARNING`, ...). Mặc định `INFO`.
 
 ## Khi thay đổi model
 
